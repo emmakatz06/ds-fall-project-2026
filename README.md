@@ -1,80 +1,273 @@
 # Mental Health in Tech: Who Seeks Treatment?
 
-A CUNY Tech Prep team project exploring the 2014 OSMI Mental Health in Tech Survey. We look at which personal and workplace factors are associated with tech workers reporting that they sought treatment for a mental health condition, and we present the results in an interactive Streamlit dashboard.
+A CUNY Tech Prep team project exploring the **2014 OSMI Mental Health in Tech Survey**. We investigate which personal and workplace factors are associated with technology workers seeking treatment for a mental health condition, using exploratory data analysis, statistical testing, and machine learning. Findings are presented through an interactive Streamlit dashboard.
 
-## Team
+## Interactive Dashboard
 
-| Stage | Owner | Deliverables |
+**[Explore the Interactive Dashboard →](https://ds-fall-project-2026-rrzfptxjqdxajsqpv3z38r.streamlit.app/Exploratory_Data_Analysis)**
+
+![Project Dashboard Preview](images/dashboard.png)
+
+## Project Objectives
+
+## Project Objectives
+
+Our project aims to answer the following questions:
+
+- What proportion of respondents reported seeking mental health treatment?
+- How are factors such as family history, workplace attitudes, and perceived support associated with treatment-seeking?
+- Which personal and workplace characteristics show the strongest relationships with treatment-seeking behavior?
+- Can machine learning models identify meaningful patterns associated with treatment-seeking?
+
+## Team & Contributions
+
+| Stage | Owner | Responsibilities & Deliverables |
 |---|---|---|
-| 1. Data acquisition, cleaning & quality | Tony | Clean CSV, data dictionary, data quality report, preprocessing notebook |
-| 2. Exploratory analysis & statistics | Emma | EDA notebook, statistical results, charts, findings summary |
-| 3. Feature engineering, modeling & evaluation | Mohammad | Modeling notebook, evaluation metrics, model interpretation |
-| 4. Visualization, app & integration | Malaak | Streamlit app, presentation, final documentation |
+| 1. Data Acquisition, Cleaning & Quality | Tony | Dataset collection, preprocessing, data quality assessment, data dictionary, and cleaning notebook |
+| 2. Exploratory Data Analysis & Statistics | Emma | Descriptive statistics, visualizations, hypothesis testing, effect sizes, and findings summary |
+| 3. Feature Engineering, Modeling & Evaluation | Mohammad | Feature selection, machine learning models, evaluation metrics, and model interpretation |
+| 4. Visualization, Application & Integration | Malaak | Streamlit dashboard, interactive visualizations, presentation, and project integration |
 
-Each stage builds on the one before it. Everyone downstream of stage 1 should load `data/processed/survey_clean.csv`, not the raw file.
+Each stage builds on the previous one. Team members working on subsequent stages should use `data/processed/survey_clean.csv` rather than the original dataset.
 
-## Repository structure
+## Repository Structure
 
+```text
+├── data/
+│   ├── raw/
+│   │   └── survey.csv               # Original OSMI dataset
+│   └── processed/
+│       └── survey_clean.csv         # Cleaned dataset
+│
+├── notebooks/
+│   ├── 01_data_cleaning.ipynb       # Data preprocessing and quality
+│   ├── 02_eda.ipynb                 # Exploratory analysis and statistics
+│   └── 03_modeling.ipynb            # Model development and evaluation
+│
+├── models/
+│   ├── model_b_logreg.joblib        # Saved logistic regression model
+│   └── model_b_logreg.json          # Model configuration and evaluation
+│
+├── app/                             # Streamlit dashboard
+├── docs/                            # Data dictionary and quality report
+├── requirements.txt                 # Python dependencies
+└── README.md
 ```
-data/
-  raw/survey.csv               original OSMI download (never edited)
-  processed/survey_clean.csv   cleaned dataset (output of stage 1)
-notebooks/
-  01_data_cleaning.ipynb       stage 1: cleaning walkthrough
-  02_eda.ipynb                 stage 2: exploratory analysis and statistics
-  03_modeling.ipynb            stage 3: models, evaluation, saved app model
-models/
-  model_b_logreg.joblib        saved model for the app (logistic regression, no work_interfere)
-  model_b_logreg.json          its feature list, allowed answers, cut-off and test scores
-app/                           stage 4: Streamlit dashboard (to be added)
-docs/                          data dictionary, quality report, other docs
-requirements.txt               Python dependencies (`pip install -r requirements.txt`)
-```
 
-## The data
+## Dataset
 
-**Source:** [OSMI Mental Health in Tech Survey (2014)](https://www.kaggle.com/datasets/osmi/mental-health-in-tech-survey), from Open Sourcing Mental Illness (OSMI), a nonprofit focused on mental health in the tech industry. Licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), so any work we share that uses this data must credit OSMI and use the same license.
+**Source:** [OSMI Mental Health in Tech Survey (2014)](https://www.kaggle.com/datasets/osmi/mental-health-in-tech-survey)
 
-**Size:** 1,259 responses, 27 columns. Each row is one respondent. The columns cover demographics (age, gender, country), employer details (company size, remote work, benefits), and attitudes about discussing mental health at work.
+Collected by [Open Sourcing Mental Illness (OSMI)](https://osmihelp.org/research), a nonprofit focused on mental health awareness and support in the technology industry.
 
-**Outcome of interest:** `treatment`, which answers "Have you sought treatment for a mental health condition?" It is close to evenly split: 637 Yes and 622 No.
+**License:** [Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0)](https://creativecommons.org/licenses/by-sa/4.0/).
 
-### Cleaning summary
+| Dataset characteristic | Description |
+|---|---|
+| Responses | 1,259 |
+| Original columns | 27 |
+| Cleaned columns | 28 |
+| Unit of observation | Individual survey respondent |
+| Target variable | `treatment` |
+| Target distribution | 637 Yes (50.6%), 622 No (49.4%) |
 
-The full reasoning for every decision is in `notebooks/01_data_cleaning.ipynb`. No respondents were dropped.
+The survey includes demographic information, employment characteristics, workplace benefits, mental health history, and attitudes toward discussing mental health at work.
 
-| Column | Problem | Fix |
+**Outcome of interest:** The `treatment` variable answers: "Have you sought treatment for a mental health condition?"
+
+## Methodology
+
+### 1. Data Acquisition, Cleaning & Quality
+
+The original dataset was inspected for missing values, duplicates, inconsistent responses, and invalid entries. Cleaning decisions were made to preserve usable responses without unnecessarily discarding observations.
+
+| Column | Issue | Cleaning decision |
 |---|---|---|
-| `Age` | 8 invalid values (negative, 5–11, 329, 99999999999) | Replaced with the median (31) |
-| `Gender` | Free text with ~40 variants and typos | Grouped into Male / Female / Non-binary/Other / Unknown; originals kept in `Gender_raw` |
-| `state` | Blank for non-US respondents; 4 non-US rows had a state anyway | "Non-US" for non-US rows, "Unknown" for 11 US blanks |
-| `Country` | Long tail of countries with very few respondents | Kept as is; added `Country_grouped` (countries with fewer than 20 respondents become "Other") |
-| `self_employed` | 18 blanks (question added after launch) | Labeled "Unknown" |
-| `work_interfere` | 264 blanks (question only applies to people with a condition, but a blank doesn't confirm they have none) | Labeled "Unknown" |
-| `comments` | 87% empty optional free text | Dropped (still in the raw file) |
-| `Timestamp` | Stored as text; 69 responses came in 2015–2016 | Converted to datetime; late responses kept |
+| `Age` | 8 invalid values, including negative ages, ages 5–11, 329, and 99999999999 | Replaced with median age (31) |
+| `Gender` | Free-text responses with approximately 40 variations and typos | Standardized into Male, Female, Non-binary/Other, and Unknown; original responses retained in `Gender_raw` |
+| `state` | Missing values for non-US respondents and 4 inconsistent non-US entries | Standardized non-US entries to "Non-US"; 11 US blanks labeled "Unknown" |
+| `Country` | Many countries represented by very few respondents | Original values retained; added `Country_grouped`, grouping countries with fewer than 20 respondents into "Other" |
+| `self_employed` | 18 blanks because the question was introduced after survey launch | Labeled "Unknown" |
+| `work_interfere` | 264 blanks; question only applies to respondents with a mental health condition | Labeled "Unknown" |
+| `comments` | Approximately 87% empty optional free-text responses | Dropped from cleaned dataset; retained in original |
+| `Timestamp` | Stored as text; 69 responses dated 2015–2016 | Converted to datetime; late responses retained |
 
-**Result:** 1,259 rows and 28 columns, with no missing values and no exact duplicates (4 pairs of rows that differ only by timestamp were flagged and kept).
+**Cleaning results:**
+- All 1,259 respondents retained.
+- Final dataset contains 28 columns.
+- No missing values after preprocessing.
+- No exact duplicate rows.
+- Four pairs of responses differing only by timestamp were flagged and retained.
 
-### Notes for the next stages
+Full preprocessing decisions and documentation are available in [`notebooks/01_data_cleaning.ipynb`](notebooks/01_data_cleaning.ipynb).
 
-- **Leakage risk:** `work_interfere` asks how a mental health condition affects work, so it nearly gives away `treatment`. Including it as a model feature will inflate accuracy. Decide deliberately whether to use it, and report results both with and without it.
-- **Small groups:** The Other gender group (Non-binary/Other plus Unknown) has only 18 respondents, which is too few for reliable statistical tests or subgroup metrics on its own. For country, use `Country_grouped` in analysis and modeling. The original `Country` column still has many countries with very few respondents.
-- **Ordered scales:** `no_employees`, `leave`, and `work_interfere` have a natural order, but a CSV can't store it, so they'll sort alphabetically unless you set the order after loading:
+### 2. Exploratory Data Analysis & Statistical Research
 
-  ```python
-  size_order = ["1-5", "6-25", "26-100", "100-500", "500-1000", "More than 1000"]
-  df["no_employees"] = pd.Categorical(df["no_employees"], categories=size_order, ordered=True)
-  ```
+Exploratory analysis examines the distribution of treatment-seeking behavior and its relationships with personal and workplace characteristics.
 
-### Modeling results (stage 3)
+Areas of investigation include:
 
-Full details in `notebooks/03_modeling.ipynb`. Stratified 80/20 split (seed 42); model selection with 5-fold cross-validation repeated 10 times on the training part; test set scored once.
+- Treatment-seeking distribution and descriptive statistics.
+- Family history of mental illness.
+- Workplace attitudes toward mental health.
+- Employer-provided benefits and care options.
+- Perceived workplace support.
+- Differences across demographic and employment characteristics.
 
-| | Model B (headline: no `work_interfere`, 1,259 rows) | Model A (with `work_interfere`, 995 rows who answered it) |
-|---|---|---|
+Statistical tests and effect sizes are used to assess the strength of observed relationships and identify promising features for predictive modeling.
+
+Full analysis: [`notebooks/02_eda.ipynb`](notebooks/02_eda.ipynb).
+
+### 3. Feature Engineering, Modeling & Evaluation
+
+Treatment-seeking (`treatment`) was defined as the binary target variable.
+
+The modeling process included:
+
+- Feature selection and categorical variable encoding.
+- A majority-class baseline for comparison.
+- Logistic regression, random forest, and gradient boosting.
+- Stratified 80/20 train-test splitting (random seed 42).
+- Repeated 5-fold cross-validation (10 repetitions) on the training data.
+- Evaluation using ROC-AUC, accuracy, precision, recall, F1 score, and confusion matrices.
+- Examination of model coefficients and feature importance.
+
+Two modeling approaches were investigated to address potential data leakage from `work_interfere`.
+
+**Model A:** Includes `work_interfere`, using the 995 respondents who provided an answer.
+
+**Model B:** Excludes `work_interfere`, retaining all 1,259 respondents. This is the headline model because `work_interfere` describes how a mental health condition affects someone's work and may indirectly reveal information related to treatment-seeking.
+
+#### Model Performance
+
+| Metric | Model B: Without `work_interfere` | Model A: With `work_interfere` |
+|---|---:|---:|
+| Respondents | 1,259 | 995 |
 | Majority-class baseline accuracy | 50.5% | 63.6% |
-| Cross-validated AUC | about 0.78 | about 0.83 |
-| Test AUC / accuracy | 0.75 / 69% (random forest); 0.76 / 71% (logistic regression) | 0.82 / 77% (gradient boosting) |
+| Cross-validated ROC-AUC | ~0.78 | ~0.83 |
+| Best test ROC-AUC | 0.76 | 0.82 |
+| Best test accuracy | 71% | 77% |
+| Best-performing model | Logistic Regression | Gradient Boosting |
 
-Logistic regression, random forest and gradient boosting are within noise of each other. Family history is the strongest predictor, then care options, gender and benefits. The cut-off stays at 0.5 and Model B's probabilities are well calibrated. These are associations in a 2014 survey sample, not a tool for predicting individuals.
+*Test metrics are based on held-out test sets. The two models use different respondent populations and feature sets, so their performance should not be interpreted as a direct comparison.*
+
+#### Model Interpretation
+
+- Logistic regression, random forest, and gradient boosting produced relatively similar results for Model B.
+- Family history was the strongest predictor identified, followed by care options, gender, and employer-provided benefits.
+- Model B's predicted probabilities were well calibrated.
+- A classification threshold of 0.5 was retained.
+
+The full modeling process, evaluation metrics, and model interpretation are documented in [`notebooks/03_modeling.ipynb`](notebooks/03_modeling.ipynb).
+
+### 4. Visualization & Application Development
+
+An interactive Streamlit dashboard brings together the project's analysis and modeling results.
+
+The application is designed to present:
+
+- Treatment-seeking distributions.
+- Relationships between survey responses and treatment-seeking.
+- Key statistical findings.
+- Model performance and evaluation metrics.
+- Relevant context and limitations to help interpret the results.
+
+## Important Considerations
+
+### Potential Data Leakage
+
+The `work_interfere` variable describes how a mental health condition interferes with an individual's work. Because it is closely related to mental health status, including it may introduce information that makes treatment-seeking easier to predict without providing a meaningful comparison of the other factors.
+
+For this reason, Model B excludes the variable and serves as the headline model. Model A is retained as a comparison.
+
+### Small Sample Sizes
+
+Some demographic categories have very few respondents. In particular, the combined Non-binary/Other and Unknown gender category contains only 18 respondents. Subgroup comparisons and statistical tests involving small groups should therefore be interpreted cautiously.
+
+For country-level analysis and modeling, `Country_grouped` is used to reduce the impact of countries with very small sample sizes.
+
+### Ordered Categorical Variables
+
+Some survey variables have a natural order but may sort alphabetically when loaded from a CSV. These include `no_employees`, `leave`, and `work_interfere`.
+
+For example:
+
+```python
+size_order = [
+    "1-5",
+    "6-25",
+    "26-100",
+    "100-500",
+    "500-1000",
+    "More than 1000"
+]
+
+df["no_employees"] = pd.Categorical(
+    df["no_employees"],
+    categories=size_order,
+    ordered=True
+)
+```
+
+### Limitations & Ethical Considerations
+
+- **Self-reported responses:** Survey data may be affected by recall bias, reporting bias, and individual interpretations of questions.
+- **Sampling limitations:** The respondents may not represent the broader technology workforce.
+- **Historical context:** Data collected in 2014 may not reflect current workplace attitudes or mental health practices.
+- **Correlation vs. causation:** Statistical associations do not establish causal relationships.
+- **Predictive limitations:** Model predictions reflect patterns in this particular survey sample. They are not clinical assessments, diagnoses, or recommendations for treatment.
+- **Privacy:** Mental health information is sensitive. Individual respondents should not be identifiable through analysis or reporting.
+
+## Installation & Usage
+
+### Requirements
+
+- Python 3.10+
+- pip
+
+### Setup
+
+Clone the repository:
+
+```bash
+git clone https://github.com/YOUR-USERNAME/YOUR-REPOSITORY.git
+cd YOUR-REPOSITORY
+```
+
+Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+### Running the Notebooks
+
+Launch Jupyter Notebook:
+
+```bash
+jupyter notebook
+```
+
+Run the notebooks in order:
+
+1. `01_data_cleaning.ipynb`
+2. `02_eda.ipynb`
+3. `03_modeling.ipynb`
+
+### Running the Streamlit Dashboard
+
+Once the application is integrated:
+
+```bash
+streamlit run app/streamlit_app.py
+```
+
+## Acknowledgments
+
+We thank [Open Sourcing Mental Illness (OSMI)](https://osmihelp.org/) for collecting and making the Mental Health in Tech Survey available for research.
+
+This project was developed collaboratively as part of the **IBM/CUNY Tech Prep Data Science Fellowship**.
+
+---
+
+**Disclaimer:** This project is for educational and research purposes. Its findings describe associations within a historical survey sample and should not be used to make individual clinical or employment decisions.
