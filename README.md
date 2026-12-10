@@ -6,7 +6,7 @@ A CUNY Tech Prep team project exploring the **2014 OSMI Mental Health in Tech Su
 
 **[Explore the Interactive Dashboard →](https://ds-fall-project-2026-rrzfptxjqdxajsqpv3z38r.streamlit.app/Exploratory_Data_Analysis)**
 
-![Project Dashboard Preview](images/dashboard.png)
+![Project Dashboard Preview](dashboard.png)
 
 ## Project Objectives
 
